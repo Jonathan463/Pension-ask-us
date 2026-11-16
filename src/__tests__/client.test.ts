@@ -164,3 +164,14 @@ describe("ApiClient.health", () => {
     expect(init.body).toBeUndefined();
   });
 });
+
+
+describe("ApiClient timeout", () => {
+  it("aborts a stalled request and returns an actionable error", async () => {
+    const fetchImpl = vi.fn((_url: string, init: RequestInit) => new Promise<Response>((_resolve, reject) => {
+      init.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+    }));
+    const client = new ApiClient({baseUrl: "http://test.local", fetch: fetchImpl as unknown as typeof fetch, timeoutMs: 5});
+    await expect(client.ask({question: "test"})).rejects.toMatchObject({code: "request_timeout"});
+  });
+});

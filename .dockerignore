@@ -8,3 +8,9 @@ coverage
 .DS_Store
 .git
 .gitignore
+
+# Exclude all secret environment variants and logs from build context.
+.env.*
+!.env.example
+!deployment.env.example
+*.log

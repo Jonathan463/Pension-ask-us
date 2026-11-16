@@ -359,3 +359,22 @@ body {
 .health-badge--down .health-badge__dot {
   background: var(--error);
 }
+
+.answer__mode {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.answer__body {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.answer__table { overflow-x: auto; }
+.answer__table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.answer__table caption { text-align: left; font-weight: 600; padding: 10px 0; }
+.answer__table th, .answer__table td { border: 1px solid var(--border); padding: 10px; text-align: left; }
+.answer__table th { background: var(--bg); }
+.answer__sources h3 { font-size: 14px; margin-bottom: 6px; }
+.answer__sources a { color: var(--primary); }
+.answer__rate { background: #eef4ff; border-radius: 8px; padding: 12px; margin: 0; }

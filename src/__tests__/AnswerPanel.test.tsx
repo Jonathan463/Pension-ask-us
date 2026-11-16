@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { AnswerPanel } from "../components/AnswerPanel";
 
 describe("AnswerPanel", () => {
-  it("renders the answer body, the top article, and the share form", () => {
+  it("renders the answer body, the top article, and an email link", () => {
     render(
       <AnswerPanel
         answer={{
@@ -33,8 +33,12 @@ describe("AnswerPanel", () => {
     ).toHaveAttribute("href", "https://e/ka-1");
     expect(screen.getByText("0.91")).toBeInTheDocument();
     expect(
-      screen.getByRole("form", { name: /share the top article/i }),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: /share answer by email/i }),
+    ).toHaveAttribute("href", expect.stringContaining("mailto:?"));
+    const email = new URL(screen.getByRole("link", {name: /share answer by email/i}).getAttribute("href")!);
+    expect(email.searchParams.get("body")).toContain("Based on 2 relevant articles:");
+    expect(email.searchParams.get("body")).toContain("https://e/ka-1");
+    expect(email.searchParams.get("body")).toContain("https://e/ka-2");
   });
 
   it("falls back to sources[0] when top_source is missing", () => {
@@ -67,5 +71,32 @@ describe("AnswerPanel", () => {
     expect(
       screen.queryByRole("form", { name: /share the top article/i }),
     ).not.toBeInTheDocument();
+  });
+});
+
+
+describe("Answer generation status", () => {
+  it("clearly identifies source-text fallback", () => {
+    render(<AnswerPanel answer={{ question: "question", answer: "Source evidence", sources: [], generation_mode: "fallback" }} />);
+    expect(screen.getByRole("status")).toHaveTextContent("AI explanation is temporarily unavailable");
+  });
+  it("identifies model-generated explanation", () => {
+    render(<AnswerPanel answer={{ question: "question", answer: "Explanation", sources: [], generation_mode: "model" }} />);
+    expect(screen.getByText(/AI-explained answer/)).toBeInTheDocument();
+  });
+});
+
+
+describe("Linked evidence tables", () => {
+  it("renders dated table rows and includes all evidence in the email", () => {
+    render(<AnswerPanel answer={{question:"My annual pay is £30000", answer:"Use the table below.", generation_mode:"model", selected_rate:"8.3%",
+      sources:[{title:"FAQ",url:"https://example.test/faq",score:0.9},{title:"Rates",url:"https://example.test/rates",score:0.8}],
+      evidence_tables:[{title:"Member rates",source_url:"https://example.test/rates",effective_from:"2026-04-01",headers:["Pay","Rate"],rows:[["£28,855 to £35,155","8.3%"]]}]}} />);
+    expect(screen.getByRole("table")).toHaveTextContent("2026-04-01");
+    expect(screen.getByRole("cell", {name:"8.3%"})).toBeInTheDocument();
+    const email = new URL(screen.getByRole("link", {name:/share answer by email/i}).getAttribute("href")!);
+    expect(email.searchParams.get("body")).toContain("8.3%");
+    expect(email.searchParams.get("body")).toContain("https://example.test/rates");
+    expect(email.searchParams.get("body")).toContain("https://example.test/faq");
   });
 });

@@ -4,7 +4,7 @@ import type { AskResponse, HealthResponse } from "./api/types";
 import { AskForm } from "./components/AskForm";
 import { AnswerPanel } from "./components/AnswerPanel";
 import { HealthBadge } from "./components/HealthBadge";
-import { IngestPanel } from "./components/IngestPanel";
+
 
 export function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -72,12 +72,12 @@ export function App() {
           </div>
         )}
         {answer && <AnswerPanel answer={answer} />}
-        <IngestPanel onIngested={refreshHealth} />
+
       </main>
 
       <footer className="page-footer">
         <small>
-          Backend: <code>{import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000"}</code>
+          Answers are based on published NHS pension information. Check the source articles before making decisions.
         </small>
       </footer>
     </div>

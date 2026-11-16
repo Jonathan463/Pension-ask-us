@@ -107,3 +107,11 @@ This SPA targets the FastAPI service in
 ## License
 
 See [`LICENSE`](./LICENSE).
+
+## Production behavior
+
+The public UI omits administrative ingestion and shares article links through the user's email client. Backend ingestion/SMTP/metrics require a server-side admin key; never place it in Vite configuration. API requests time out after 120 seconds to allow local model inference. Configure the public API URL for deployment and restrict backend CORS to this site's origin.
+
+Answers show a model/source-text status and a single article. Email sharing now includes the entire returned answer and its source.
+
+Latest behavior: one answer can cite multiple supporting documents. Dated contribution tables and any selected salary-band rate are rendered from structured source data and included in email sharing.

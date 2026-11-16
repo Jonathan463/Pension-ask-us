@@ -11,11 +11,22 @@ export interface Source {
   score: number;
 }
 
+export interface EvidenceTable {
+  title: string;
+  headers: string[];
+  rows: string[][];
+  effective_from?: string | null;
+  source_url: string;
+}
+
 export interface AskResponse {
   question: string;
   answer: string;
   sources: Source[];
   top_source?: Source | null;
+  evidence_tables?: EvidenceTable[];
+  selected_rate?: string | null;
+  generation_mode?: "model" | "extractive" | "fallback" | "no_evidence";
 }
 
 export interface ShareRequest {
