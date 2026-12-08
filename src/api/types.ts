@@ -19,6 +19,11 @@ export interface EvidenceTable {
   source_url: string;
 }
 
+export type FallbackReason =
+  | "model_busy" | "model_unreachable" | "model_not_found" | "model_timeout"
+  | "provider_error" | "empty_response" | "incomplete_response" | "invalid_response"
+  | "unsupported_number" | "unsupported_date" | "scope_rejected" | "missing_table" | "internal_error";
+
 export interface AskResponse {
   question: string;
   answer: string;
@@ -26,6 +31,7 @@ export interface AskResponse {
   top_source?: Source | null;
   evidence_tables?: EvidenceTable[];
   selected_rate?: string | null;
+  fallback_reason?: FallbackReason | null;
   generation_mode?: "model" | "extractive" | "fallback" | "no_evidence";
 }
 

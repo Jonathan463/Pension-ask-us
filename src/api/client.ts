@@ -1,3 +1,4 @@
+import { ensureConsistentAnswer } from "./answerConsistency";
 import type {
   ApiErrorBody,
   AskRequest,
@@ -56,7 +57,7 @@ export class ApiClient {
   }
 
   async ask(payload: AskRequest): Promise<AskResponse> {
-    return this.request<AskResponse>("POST", "/ask", payload);
+    return ensureConsistentAnswer(await this.request<AskResponse>("POST", "/ask", payload));
   }
 
   async ingest(payload: IngestRequest = {}): Promise<IngestResponse> {
@@ -76,6 +77,7 @@ export class ApiClient {
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     const init: RequestInit = {
       signal: controller.signal,
+      cache: "no-store",
       method,
       headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,

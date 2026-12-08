@@ -175,3 +175,18 @@ describe("ApiClient timeout", () => {
     await expect(client.ask({question: "test"})).rejects.toMatchObject({code: "request_timeout"});
   });
 });
+
+it("blocks the exact contradictory screenshot response before it reaches application state", async () => {
+  const raw = {
+    question: "Can I claim my pension if I resign 6months after resuming work ?",
+    answer: "The evidence indicates that if you resign six months after resuming work, you cannot claim a refund of your NHS pension contributions. You must opt out in the first month, and your employer may refund your first month's contribution. The table below shows the effective date for this policy, which applies to contributions made before your normal pension age (NPA) and any qualifying membership periods. The member rate is determined by the salary bands, and the employer contribution is calculated based on the applicable rate.",
+    generation_mode: "model",
+    evidence_tables: [],
+    sources: [],
+  };
+  const client = makeClient(vi.fn().mockResolvedValue(jsonResponse(raw)) as unknown as typeof fetch);
+  const response = await client.ask({question: raw.question});
+  expect(response.answer).not.toMatch(/\btable\b/i);
+  expect(response.answer).not.toBe(raw.answer);
+  expect(response.generation_mode).toBe("no_evidence");
+});
